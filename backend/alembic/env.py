@@ -9,6 +9,7 @@ from logging.config import fileConfig
 from pathlib import Path
 
 from sqlalchemy import pool
+from sqlalchemy.engine import URL
 
 from alembic import context
 
@@ -27,17 +28,17 @@ from app.models import (  # noqa: E402, F401
 # access to the values within the .ini file in use.
 config = context.config
 
-# Alembic 需要同步驱动，所以将 asyncpg 替换为 psycopg2
-alembic_db_url = settings.database.url
-# 替换异步驱动为同步驱动
-if "postgresql+asyncpg://" in alembic_db_url:
-    alembic_db_url = alembic_db_url.replace(
-        "postgresql+asyncpg://", "postgresql+psycopg2://"
-    )
-elif "+asyncpg" in alembic_db_url:
-    alembic_db_url = alembic_db_url.replace("+asyncpg", "+psycopg2")
-
-config.set_main_option("sqlalchemy.url", alembic_db_url)
+# Alembic 需要同步驱动，使用 URL 对象的方法修改 drivername
+# SQLAlchemy 会自动处理特殊字符
+original_url = settings.database.url
+alembic_db_url = URL.create(
+    drivername="postgresql+psycopg2",  # 使用同步驱动
+    username=original_url.username,
+    password=original_url.password,
+    host=original_url.host,
+    port=original_url.port,
+    database=original_url.database,
+)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
@@ -66,9 +67,9 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = config.get_main_option("sqlalchemy.url")
+    # 直接使用 URL 对象，SQLAlchemy 会自动处理特殊字符
     context.configure(
-        url=url,
+        url=alembic_db_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -81,10 +82,10 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
     # Alembic 需要同步连接，使用同步引擎
+    # 直接使用 URL 对象，SQLAlchemy 会自动处理特殊字符
     from sqlalchemy import create_engine
 
-    url = config.get_main_option("sqlalchemy.url")
-    engine = create_engine(url, poolclass=pool.NullPool)
+    engine = create_engine(alembic_db_url, poolclass=pool.NullPool)
 
     with engine.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata)

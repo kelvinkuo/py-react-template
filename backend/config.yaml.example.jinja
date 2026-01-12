@@ -15,7 +15,11 @@ server:
 
 # 数据库配置
 database:
-  url: "postgresql+asyncpg://root:root123@127.0.0.1:5432/{{ project_slug }}"
+  host: "127.0.0.1"
+  port: 5432
+  user: "{{ db_user }}"
+  password: "{{ db_password }}"
+  database: "{{ db_name }}"
   pool_size: 5
   max_overflow: 10
   echo: false  # 是否打印 SQL 语句（开发环境可设为 true）

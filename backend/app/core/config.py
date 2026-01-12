@@ -7,7 +7,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError, computed_field
+from sqlalchemy.engine import URL
 
 # ============================================================
 # 配置模型定义（使用 Pydantic 进行类型验证）
@@ -34,10 +35,32 @@ class ServerConfig(BaseModel):
 class DatabaseConfig(BaseModel):
     """数据库配置"""
 
-    url: str
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    host: str
+    port: int
+    user: str
+    password: str
+    database: str
     pool_size: int
     max_overflow: int
     echo: bool
+
+    @computed_field
+    @property
+    def url(self) -> URL:
+        """
+        构建数据库连接 URL 对象
+        使用 SQLAlchemy 的 URL 对象，自动处理特殊字符
+        """
+        return URL.create(
+            drivername="postgresql+asyncpg",
+            username=self.user,
+            password=self.password,
+            host=self.host,
+            port=self.port,
+            database=self.database,
+        )
 
 
 class JWTConfig(BaseModel):
@@ -174,5 +197,8 @@ _settings = _config_loader.load()
 # 全局配置导出
 # ============================================================
 
-# 直接导出配置对象，使用 settings.database.url 等方式访问
+# 直接导出配置对象
+# 注意：settings.database.url 是一个计算属性，返回 SQLAlchemy URL 对象
+# 会根据 host, port, user, password, database 自动构建
+# SQLAlchemy URL 对象会自动处理密码中的特殊字符
 settings = _settings
