@@ -1,0 +1,14 @@
+[tool.ruff]
+# 包含 backend 的源文件目录
+src = ["."]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+# 启用默认规则 (E, F) 加上一些额外的，如 I (排序 import)
+select = ["E", "F", "I", "N", "UP"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

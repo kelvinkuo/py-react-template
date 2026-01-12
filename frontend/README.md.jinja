@@ -1,0 +1,182 @@
+# {{ project_name }} - Frontend
+
+这是一个基于 **Next.js + React + Tailwind CSS + Shadcn UI** 的前端模板项目。
+
+## 技术栈
+
+- **框架**: Next.js 16 (App Router)
+- **UI 库**: React 19
+- **样式**: Tailwind CSS 4
+- **组件库**: Shadcn UI
+- **状态管理**: Zustand
+- **数据请求**: React Query (TanStack Query)
+- **HTTP 客户端**: Axios
+- **图标**: Lucide React
+
+## 项目结构
+
+```
+frontend/
+├── app/                      # Next.js 应用目录
+│   ├── layout.tsx           # 根布局
+│   ├── page.tsx             # 首页（示例页面，包含登录示例）
+│   └── globals.css          # 全局样式
+├── components/               # React 组件
+│   └── ui/                  # Shadcn UI 组件
+├── hooks/                   # 自定义 React Hooks
+│   └── use-auth.ts          # 认证相关 hooks
+├── lib/                     # 工具库
+│   ├── api/                 # API 接口定义
+│   │   ├── types.ts         # 类型定义（包含信封结构）
+│   │   └── user.ts          # 用户相关 API
+│   ├── stores/              # Zustand 状态管理
+│   ├── axios.ts             # Axios 配置（包含验签逻辑）
+│   ├── query-client.tsx     # React Query 配置
+│   └── utils.ts             # 工具函数
+```
+
+## 核心特性
+
+### 1. API 信封结构
+
+所有 API 响应使用统一的信封格式：
+
+```typescript
+{
+  code: number,    // 状态码，200 表示成功
+  data: T,         // 实际数据
+  msg: string      // 消息
+}
+```
+
+### 2. 验签逻辑
+
+在 `lib/axios.ts` 的响应拦截器中自动处理：
+- 检查 `code` 是否为 200
+- 自动提取 `data` 字段
+- 处理 401 未授权错误
+- 统一错误消息处理
+
+### 3. API 调用示例
+
+```typescript
+import { login } from '@/lib/api/user'
+
+// 登录请求
+const response = await login({
+  username: 'admin',
+  password: 'admin123'
+})
+
+// 响应会自动解包，直接返回 data 部分
+// { access_token: '...', token_type: 'Bearer' }
+```
+
+## 开发指南
+
+### 安装依赖
+
+```bash
+npm install
+```
+
+### 环境变量
+
+**开发模式**：
+- 默认使用相对路径 `/api/v1`，由 Next.js 的 `rewrites` 功能自动代理到 `http://localhost:8000/api/v1`
+- 前端只需要访问 `http://localhost:3000/api/v1`，Next.js 会自动转发到后端
+
+**生产模式**：
+- 需要配置 `NEXT_PUBLIC_API_URL` 环境变量指向实际的后端地址
+- 创建 `.env.local` 文件（生产环境需要根据实际情况配置）：
+
+```env
+# 生产环境的后端 API 地址
+NEXT_PUBLIC_API_URL=https://your-api-domain.com/api/v1
+```
+
+**注意**：
+- 开发模式下，`next.config.ts` 中的 `rewrites` 会自动处理代理
+- 生产环境（静态导出）不支持 rewrites，需要直接指定后端地址
+- 环境变量必须以 `NEXT_PUBLIC_` 开头才能在客户端访问
+
+### 开发模式
+
+```bash
+npm run dev
+```
+
+访问 http://localhost:3000
+
+### 构建生产版本
+
+```bash
+npm run build
+```
+
+项目配置为静态导出，构建后会生成 `out` 目录。
+
+## 使用 Shadcn UI
+
+### 添加新组件
+
+```bash
+npx shadcn@latest add [component-name]
+```
+
+### 已安装的组件
+
+- Button
+- Input
+- Card
+- Form
+- Label
+- Select
+- Dialog
+- Table
+- Dropdown Menu
+- Sonner (Toast 通知)
+
+## 目录说明
+
+### `lib/axios.ts`
+
+Axios 实例配置，包含：
+- 请求拦截器：自动添加 Bearer Token
+- 响应拦截器：处理信封结构、验签、错误处理
+
+### `lib/api/`
+
+API 接口定义：
+- `types.ts`: 类型定义和信封结构
+- `user.ts`: 用户相关 API 示例
+
+### `hooks/use-auth.ts`
+
+认证相关的 React Hook，使用 React Query 管理状态。
+
+### `lib/stores/user-store.ts`
+
+使用 Zustand 管理用户状态（token、用户信息等）。
+
+## 注意事项
+
+1. **静态导出限制**: 
+   - 不能使用 Next.js 的服务器端功能
+   - 不能使用 API Routes
+   - 不支持 middleware（路由保护需要在客户端处理）
+
+2. **环境变量**: 
+   - 必须以 `NEXT_PUBLIC_` 开头才能在客户端访问
+
+3. **认证存储**: 
+   - Token 存储在 localStorage
+   - 路由保护需要在客户端处理（可以使用 React 组件或 HOC）
+
+4. **示例页面**: 
+   - `app/page.tsx` 包含完整的登录示例
+   - 展示了如何调用 API、处理响应和错误
+
+## 许可证
+
+[Your License]

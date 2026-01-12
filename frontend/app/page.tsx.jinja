@@ -1,0 +1,175 @@
+'use client'
+
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useAuth } from '@/hooks/use-auth'
+import { useUserStore } from '@/lib/stores/user-store'
+
+/**
+ * 示例页面
+ * 
+ * 这是一个 Copier 模板项目的示例页面，展示了：
+ * - Next.js App Router 的基本用法
+ * - Tailwind CSS 样式
+ * - Shadcn UI 组件
+ * - API 调用方式（见 lib/api/）
+ * - 信封结构和验签逻辑（见 lib/axios.ts）
+ */
+export default function HomePage() {
+  const [username, setUsername] = useState('user')
+  const [password, setPassword] = useState('user123')
+  const { login, logout, isLoading } = useAuth()
+  const { userInfo, token } = useUserStore()
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    await login({ username, password })
+  }
+
+  return (
+    <div className="container mx-auto py-10">
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-4xl font-bold tracking-tight">
+            {{ project_name }}
+          </h1>
+          <p className="text-muted-foreground mt-2">
+            这是一个基于 Next.js + React + Tailwind CSS + Shadcn UI 的前端模板
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Card>
+            <CardHeader>
+              <CardTitle>Next.js</CardTitle>
+              <CardDescription>React 框架</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                使用 Next.js App Router 构建现代化的 React 应用
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Tailwind CSS</CardTitle>
+              <CardDescription>实用优先的 CSS 框架</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                快速构建美观的用户界面
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Shadcn UI</CardTitle>
+              <CardDescription>高质量组件库</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                基于 Radix UI 的可访问组件
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>API 调用示例</CardTitle>
+            <CardDescription>查看 lib/api/ 了解 API 调用方式</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="rounded-lg bg-muted p-4">
+              <code className="text-sm">
+                {`// API 信封结构: { code, data, msg }
+// 验签逻辑在 lib/axios.ts 的响应拦截器中
+import { login } from '@/lib/api/user'
+await login({ username, password })`}
+              </code>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 登录表单 */}
+        <Card>
+          <CardHeader>
+            <CardTitle>登录示例</CardTitle>
+            <CardDescription>
+              演示如何调用后端 API 进行用户认证
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {token && userInfo ? (
+              <div className="space-y-4">
+                <div className="rounded-lg bg-green-50 dark:bg-green-950 p-4 border border-green-200 dark:border-green-800">
+                  <p className="text-sm font-medium text-green-900 dark:text-green-100">
+                    ✅ 登录成功！
+                  </p>
+                  <div className="mt-2 space-y-1 text-sm text-green-800 dark:text-green-200">
+                    <p><strong>用户名:</strong> {userInfo.name}</p>
+                    <p><strong>邮箱:</strong> {userInfo.email || '未设置'}</p>
+                    <p><strong>角色:</strong> {userInfo.role || 'user'}</p>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    logout()
+                    window.location.reload()
+                  }}
+                >
+                  退出登录
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="username">用户名</Label>
+                  <Input
+                    id="username"
+                    type="text"
+                    placeholder="请输入用户名"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    required
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    示例: user（默认已填充）
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password">密码</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="请输入密码"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    示例: user123（默认已填充）
+                  </p>
+                </div>
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading ? '登录中...' : '登录'}
+                </Button>
+                <div className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+                  <p className="font-medium mb-1">💡 提示：</p>
+                  <p>这是一个示例登录表单，实际使用时需要配置正确的后端 API 地址。</p>
+                  <p className="mt-1">API 端点: POST /api/v1/auth/login</p>
+                </div>
+              </form>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,54 @@
+# copier.yml
+
+# --- 定义变量 (用户输入) ---
+project_name:
+  type: str
+  help: "项目名称 (例如: Startup Lab)"
+  default: My Awesome Project
+
+project_slug:
+  type: str
+  help: "项目文件夹名/ID (例如: startup-lab)"
+  # 自动将 project_name 转换为小写+短横线格式
+  default: "{{ project_name | lower | replace(' ', '-') }}"
+
+author_name:
+  type: str
+  help: 作者名称
+  default: Kelvin
+
+api_port:
+  type: int
+  help: 后端运行端口
+  default: 8000
+
+jwt_secret_key:
+  type: str
+  help: JWT 密钥
+  default: "{{ project_slug }}-secret-key"
+
+db_user:
+  type: str
+  help: 数据库用户名
+  default: "{{ project_slug }}-user"
+
+db_password:
+  type: str
+  help: 数据库密码
+  default: "strong_password"
+
+db_name:
+  type: str
+  help: 数据库名称
+  default: "{{ project_slug }}-db"
+
+# --- 定义忽略规则 (不复制到新项目的文件) ---
+_exclude:
+  - ".git"
+  - ".copier-answers.yml" # 自身记录文件
+  - "**/node_modules"
+  - "**/venv"
+  - "**/__pycache__"
+  - "**/.DS_Store"
+  - "**/.idea"
+  - "backend/.env"        # 只保留 .env.example

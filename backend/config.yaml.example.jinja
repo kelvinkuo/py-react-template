@@ -1,0 +1,51 @@
+# {{ project_name }} 配置文件
+
+# 应用基础配置
+app:
+  name: "{{ project_name }}"
+  debug: true
+  version: "1.0.0"
+  description: "{{ project_name }}"
+
+# 服务器配置
+server:
+  host: "0.0.0.0"
+  port: {{ api_port }}
+  reload: true  # 开发环境自动重载
+
+# 数据库配置
+database:
+  url: "postgresql+asyncpg://root:root123@127.0.0.1:5432/{{ project_slug }}"
+  pool_size: 5
+  max_overflow: 10
+  echo: false  # 是否打印 SQL 语句（开发环境可设为 true）
+
+# JWT 认证配置
+jwt:
+  secret_key: "{{ jwt_secret_key }}"  # 生产环境必须修改！
+  algorithm: "HS256"
+  access_token_expire_minutes: 30
+  refresh_token_expire_days: 7
+
+# CORS 配置
+cors:
+  allow_origins:
+    - "http://localhost:3000"
+  allow_credentials: true
+  allow_methods:
+    - "GET"
+    - "POST"
+    - "PUT"
+    - "DELETE"
+    - "PATCH"
+    - "OPTIONS"
+  allow_headers:
+    - "*"
+
+# 日志配置
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "<green>{time:YYYY-MM-DD HH:mm:ss.SSS}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>"  # 日志格式
+  file: "./logs/app.log"  # 日志文件路径，null 表示只输出到控制台
+  rotation: "100 MB"  # 日志文件轮转大小，如 "100 MB", "1 GB", "500 KB"
+  retention: "30 days"  # 日志文件保留时间，如 "7 days", "1 month", "10 days"
