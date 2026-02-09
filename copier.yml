@@ -29,8 +29,8 @@ jwt_secret_key:
 
 db_user:
   type: str
-  help: 数据库用户名
-  default: "{{ project_slug }}-user"
+  help: 数据库用户名（仅支持字母、数字、下划线，PG 不支持横线）
+  default: "{{ project_slug | replace('-', '_') }}_user"
 
 db_password:
   type: str
@@ -39,8 +39,8 @@ db_password:
 
 db_name:
   type: str
-  help: 数据库名称
-  default: "{{ project_slug }}-db"
+  help: 数据库名称（仅支持字母、数字、下划线，PG 不支持横线）
+  default: "{{ project_slug | replace('-', '_') }}_db"
 
 # --- 定义忽略规则 (不复制到新项目的文件) ---
 _exclude:
